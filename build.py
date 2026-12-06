@@ -82,7 +82,7 @@ def foot(depth=0):
 
 SIGNUP = """<section id="list" class="list">
 <h2 class="big reveal">Join the list</h2>
-<p>Early access when pre-orders open, and nothing else. Text first, email second.</p>
+<p>Early access when pre-orders open, castings and modelling opportunities.</p>
 <form class="signup" novalidate>
 <input type="email" name="email" placeholder="email" autocomplete="email" required>
 <input type="tel" name="phone" placeholder="mobile (+44 7...)" autocomplete="tel">

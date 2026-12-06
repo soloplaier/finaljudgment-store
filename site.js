@@ -28,12 +28,11 @@
       if (!cfg.klaviyoCompanyId || !cfg.klaviyoListId) {
         // until Klaviyo is live: relay the signup to the brand inbox via FormSubmit
         msg.textContent = "adding you...";
-        fetch("https://formsubmit.co/ajax/" + (cfg.fallbackEmail || "iudiciumfinale@gmail.com"), {
-          method: "POST", headers: { "content-type": "application/json", accept: "application/json" },
-          body: JSON.stringify({ _subject: "FJ early access signup", _template: "table", _captcha: "false", email: email, phone: phone || "", sms_consent: phone && form.sms.checked ? "yes" : "no", page: location.pathname })
-        }).then(function (r) { return r.json(); }).then(function (d) {
-          if (d && (d.success === "true" || d.success === true)) { msg.textContent = "you're in. watch your inbox on 25.12."; form.reset(); if (window.fbq) fbq("track", "Lead"); }
-          else msg.textContent = "something went wrong, try again";
+        var gf = "https://docs.google.com/forms/d/e/1FAIpQLSdPI7qgKCrAASdqkxkWKbo9ZfKBxRrSFDqGgPfwG-c15baUUw/formResponse";
+        var data = new URLSearchParams({ "entry.1256106560": email, "entry.229737406": phone || "", "entry.214245820": phone && form.sms.checked ? "yes" : "no", "entry.1275677708": location.pathname });
+        // Google Forms accepts the post without CORS, so the response is opaque: treat a completed request as success
+        fetch(gf, { method: "POST", mode: "no-cors", body: data }).then(function () {
+          msg.textContent = "you're in. watch your inbox on 25.12."; form.reset(); if (window.fbq) fbq("track", "Lead");
         }).catch(function () { msg.textContent = "something went wrong, try again"; });
         return;
       }
