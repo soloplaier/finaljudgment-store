@@ -20,8 +20,7 @@
   document.querySelectorAll("form.signup").forEach(function (form) {
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var msg = form.querySelector(".msg"), email = form.email.value.trim(), intentEl = form.querySelector("input[name=intent]:checked"), phone = form.phone.value.replace(/[\s()-]/g, "");
-      if (!intentEl) { msg.textContent = "tell us: buying or modelling?"; return; }
+      var msg = form.querySelector(".msg"), email = form.email.value.trim(), phone = form.phone.value.replace(/[\s()-]/g, "");
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg.textContent = "that email doesn't look right"; return; }
       if (phone && phone.charAt(0) === "0") phone = "+44" + phone.slice(1);
       if (phone && !/^\+\d{8,15}$/.test(phone)) { msg.textContent = "use your full mobile, e.g. +44 7..."; return; }
@@ -30,7 +29,7 @@
         // until Klaviyo is live: relay the signup to the brand inbox via FormSubmit
         msg.textContent = "adding you...";
         var gf = "https://docs.google.com/forms/d/e/1FAIpQLSdPI7qgKCrAASdqkxkWKbo9ZfKBxRrSFDqGgPfwG-c15baUUw/formResponse";
-        var data = new URLSearchParams({ "entry.1256106560": email, "entry.229737406": phone || "", "entry.214245820": phone && form.sms.checked ? "yes" : "no", "entry.1275677708": location.pathname, "entry.1306594375": intentEl.value });
+        var data = new URLSearchParams({ "entry.1256106560": email, "entry.229737406": phone || "", "entry.214245820": phone && form.sms.checked ? "yes" : "no", "entry.1275677708": location.pathname });
         // Google Forms accepts the post without CORS, so the response is opaque: treat a completed request as success
         fetch(gf, { method: "POST", mode: "no-cors", body: data }).then(function () {
           msg.textContent = "you're in. watch your inbox on 25.12."; form.reset(); if (window.fbq) fbq("track", "Lead");
