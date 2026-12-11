@@ -10,11 +10,6 @@ NOTE = "Digital rendering. Final product may vary slightly."
 SHIP = "Pre-order. Made to order, target dispatch late February 2027. Cancel any time before it ships for a full refund."
 
 PRODUCTS = [
-  dict(slug="tracksuit", name="“Final Judgment” Tracksuit", price=195, was=210, imgs=6,
-       blurb="The full set: faux fur zip hoodie and sword flared joggers. Pick a size for each piece.",
-       details=["Cropped faux fur zip hoodie + sword flared joggers", "White sword embroidery down both sleeves and both legs",
-                "Detachable faux fur hood trim on 6 snap buttons", "Heavyweight black fleece, matte"],
-       sets=True),
   dict(slug="hoodie", name="“Final Judgment” Faux Fur Zip Hoodie", price=125, imgs=8,
        blurb="Cropped, boxy zip hoodie with a blonde faux fur hood that snaps off.",
        details=["Faux fur hood trim, detachable on 6 snap buttons", "White sword and “Final Judgement” script down each sleeve",
@@ -111,7 +106,7 @@ MARQUEE = '<div class="marquee" aria-hidden="true"><div class="marquee-track">' 
 
 def index():
     world = "".join(f'<figure class="w-item"><img src="img/world-{i}.jpg" alt="" loading="lazy"></figure>' for i in range(1, 6))
-    return head("Final Judgment | Revelations", "Revelations. Pre-orders open 25.12, 09:00 GMT. Faux fur tracksuit and Guardian Angel polos.") + f"""
+    return head("Final Judgment | Revelations", "Revelations. Pre-orders open 25.12, 09:00 GMT. Faux fur hoodie and Guardian Angel polos.") + f"""
 <div class="progress" aria-hidden="true"></div>
 <main>
 <section class="hero">
@@ -124,7 +119,6 @@ def index():
 </div>
 <div class="scroll-cue" aria-hidden="true">scroll</div></section>
 {MARQUEE}
-{scene("s-tracksuit", "hero", "the set", "The Tracksuit", ["two pieces. one verdict.", "a sword down each leg.", "faux fur on the hood.", "&pound;195 for the set."], "products/tracksuit.html", "See the tracksuit")}
 {scene("s-fur", "fur", "the hoodie", "Hood up.", ["blonde faux fur.", "6 snap buttons.", "fur on. fur off.", "sword down both sleeves."], "products/hoodie.html", "See the hoodie")}
 {scene("s-polo", "polo", "the polo", "Guardian Angel", ["gold crest. gold script.", "the angel with the sword.", "33 on both sleeves.", "black or white."], "products/polo-white.html", "See the polo")}
 <section class="world"><div class="world-pin"><h2 class="world-title">The world</h2><div class="world-track">{world}</div></div></section>
