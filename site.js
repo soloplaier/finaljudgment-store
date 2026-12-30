@@ -32,7 +32,7 @@
         var data = new URLSearchParams({ "entry.1256106560": email, "entry.229737406": phone || "", "entry.214245820": phone && form.sms.checked ? "yes" : "no", "entry.1275677708": location.pathname });
         // Google Forms accepts the post without CORS, so the response is opaque: treat a completed request as success
         fetch(gf, { method: "POST", mode: "no-cors", body: data }).then(function () {
-          msg.textContent = "you're in. watch your inbox on 10.01."; form.reset(); if (window.fbq) fbq("track", "Lead");
+          msg.textContent = "you're in. watch your inbox on 30.01."; form.reset(); if (window.fbq) fbq("track", "Lead");
         }).catch(function () { msg.textContent = "something went wrong, try again"; });
         return;
       }
@@ -45,7 +45,7 @@
       fetch("https://a.klaviyo.com/client/subscriptions?company_id=" + encodeURIComponent(cfg.klaviyoCompanyId), {
         method: "POST", headers: { "content-type": "application/vnd.api+json", revision: "2024-10-15" }, body: JSON.stringify(body)
       }).then(function (r) {
-        if (r.ok || r.status === 202) { msg.textContent = "you're in. watch your texts on 10.01."; form.reset(); if (window.fbq) fbq("track", "Lead"); }
+        if (r.ok || r.status === 202) { msg.textContent = "you're in. watch your texts on 30.01."; form.reset(); if (window.fbq) fbq("track", "Lead"); }
         else msg.textContent = "something went wrong, try again";
       }).catch(function () { msg.textContent = "something went wrong, try again"; });
     });
@@ -62,7 +62,7 @@
       var key = form.size ? form.size.value : (form.size_top.value && form.size_bottom.value ? form.size_top.value + "/" + form.size_bottom.value : "");
       if (!key) { msg.textContent = "pick a size first"; return; }
       var url = links[key];
-      if (!url) { msg.textContent = "checkout opens 10.01, 09:00 GMT"; return; }
+      if (!url) { msg.textContent = "checkout opens 30.01, 09:00 GMT"; return; }
       if (window.fbq) fbq("track", "InitiateCheckout");
       location.href = url;
     });
