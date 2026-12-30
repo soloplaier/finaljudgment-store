@@ -4,6 +4,8 @@ import os, html
 
 LAUNCH = "2027-01-30T09:00:00Z"
 PIXEL = "1747577036687004"
+# True: home, product pages and 404 all send visitors to the sign-up page (/revelations). Set to False and rebuild to open the store.
+SIGNUP_ONLY = True
 IG = "https://www.instagram.com/finaljudgementt/"
 EMAIL = "iudiciumfinale@gmail.com"
 NOTE = "Digital rendering. Final product may vary slightly."
@@ -206,6 +208,22 @@ def md_to_html(md):
 def policy(slug, title, md):
     return head(f"{title} | Final Judgment", title, 1) + f'<main class="policy">{md_to_html(md)}</main>' + foot(1)
 
+def to_signup():
+    """Small page that sends the visitor to /revelations, keeping ?utm tags and #list."""
+    t = "Final Judgment | Early access"; d = "Revelations. Pre-orders open 30.01, 09:00 GMT. Join the list for early access."
+    return f"""<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{t}</title><meta name="description" content="{d}">
+<meta property="og:title" content="{t}"><meta property="og:description" content="{d}">
+<meta property="og:image" content="https://finaljudgment.store/img/hero-1.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://finaljudgment.store/revelations">
+<script>location.replace("/revelations" + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0; url=/revelations">
+<style>body{{background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:40vh 20px}}a{{color:#fff}}</style>
+</head><body><a href="/revelations">Get early access</a></body></html>
+"""
+
 if __name__ == "__main__":
     os.makedirs("products", exist_ok=True); os.makedirs("policies", exist_ok=True)
     open("index.html", "w").write(index())
@@ -221,4 +239,11 @@ if __name__ == "__main__":
     urls = ["", "revelations"] + [f"products/{p['slug']}.html" for p in PRODUCTS] + [f"policies/{f[:-3]}.html" for f in os.listdir("policies_src") if f.endswith(".md")]
     open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>https://finaljudgment.store/{u}</loc></url>" for u in urls) + "</urlset>\n")
     open("robots.txt", "w").write("User-agent: *\nAllow: /\nSitemap: https://finaljudgment.store/sitemap.xml\n")
+    if SIGNUP_ONLY:
+        for f in ["index.html", "404.html"] + [f"products/{p['slug']}.html" for p in PRODUCTS]: open(f, "w").write(to_signup())
+        r = open("revelations.html").read().replace('href="index.html" class="brand"', 'href="#" class="brand"')
+        for p in PRODUCTS: r = r.replace(f'href="products/{p["slug"]}.html"', 'href="#list"')
+        open("revelations.html", "w").write(r)
+        keep = [u for u in urls if u and not u.startswith("products/")]
+        open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>https://finaljudgment.store/{u}</loc></url>" for u in keep) + "</urlset>\n")
     print("built")
