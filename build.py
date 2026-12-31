@@ -6,6 +6,11 @@ LAUNCH = "2027-01-30T09:00:00Z"
 PIXEL = "1747577036687004"
 # True: home, product pages and 404 all send visitors to the sign-up page (/revelations). Set to False and rebuild to open the store.
 SIGNUP_ONLY = True
+# False while finaljudgment.store is expired: site lives at soloplaier.github.io/finaljudgment-store.
+# When the domain is renewed: set True, rebuild, push, then `gh api -X PUT repos/soloplaier/finaljudgment-store/pages -f cname=finaljudgment.store`
+CUSTOM_DOMAIN = False
+SITE = "https://finaljudgment.store" if CUSTOM_DOMAIN else "https://soloplaier.github.io/finaljudgment-store"
+BASE = "" if CUSTOM_DOMAIN else "/finaljudgment-store"
 IG = "https://www.instagram.com/finaljudgementt/"
 EMAIL = "iudiciumfinale@gmail.com"
 NOTE = "Digital rendering. Final product may vary slightly."
@@ -55,8 +60,8 @@ def head(title, desc, depth=0, path="", image="img/hero-1.jpg"):
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><meta name="description" content="{html.escape(desc)}">
 <meta property="og:title" content="{html.escape(title)}"><meta property="og:description" content="{html.escape(desc)}">
-<meta property="og:image" content="https://finaljudgment.store/{image}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://finaljudgment.store/{path}">
+<meta property="og:image" content="@@SITE@@/{image}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="@@SITE@@/{path}">
 <link rel="icon" href="{p}img/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -152,10 +157,10 @@ def early_access():
 import json
 def jsonld(p):
     d = {"@context": "https://schema.org", "@type": "Product", "name": p["name"].replace("\u201c", "").replace("\u201d", ""),
-         "image": [f"https://finaljudgment.store/img/{p['slug']}-{i}.jpg" for i in range(1, 4)], "description": p["blurb"],
+         "image": [f"@@SITE@@/img/{p['slug']}-{i}.jpg" for i in range(1, 4)], "description": p["blurb"],
          "brand": {"@type": "Brand", "name": "Final Judgment"},
          "offers": {"@type": "Offer", "priceCurrency": "GBP", "price": str(p["price"]), "availability": "https://schema.org/PreOrder",
-                    "url": f"https://finaljudgment.store/products/{p['slug']}.html"}}
+                    "url": f"@@SITE@@/products/{p['slug']}.html"}}
     return '<script type="application/ld+json">' + json.dumps(d) + "</script>\n"
 
 def product(p):
@@ -216,12 +221,12 @@ def to_signup():
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t}</title><meta name="description" content="{d}">
 <meta property="og:title" content="{t}"><meta property="og:description" content="{d}">
-<meta property="og:image" content="https://finaljudgment.store/img/hero-1.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
-<link rel="canonical" href="https://finaljudgment.store/revelations">
-<script>location.replace("/revelations" + location.search + location.hash)</script>
-<meta http-equiv="refresh" content="0; url=/revelations">
+<meta property="og:image" content="@@SITE@@/img/hero-1.jpg"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="@@SITE@@/revelations">
+<script>location.replace("@@BASE@@/revelations" + location.search + location.hash)</script>
+<meta http-equiv="refresh" content="0; url=@@BASE@@/revelations">
 <style>body{{background:#000;color:#fff;font-family:sans-serif;text-align:center;padding:40vh 20px}}a{{color:#fff}}</style>
-</head><body><a href="/revelations">Get early access</a></body></html>
+</head><body><a href="@@BASE@@/revelations">Get early access</a></body></html>
 """
 
 if __name__ == "__main__":
@@ -233,17 +238,22 @@ if __name__ == "__main__":
         if f.endswith(".md"):
             md = open(f"policies_src/{f}").read(); title = md.splitlines()[0].lstrip("# ").strip()
             open(f"policies/{f[:-3]}.html", "w").write(policy(f[:-3], title, md))
-    nf = head("Not found | Final Judgment", "Page not found") + '<main class="notfound"><div><h1>Nothing here.</h1><p class="small">The page moved or never existed.</p><a class="btn" href="/">Back to the drop</a></div></main>' + foot()
-    for a in ['="img/', '="style.css', '="config.js', '="site.js', '="motion.js', '="index.html', '="policies/']: nf = nf.replace(a, a[:2] + "/" + a[2:])
+    nf = head("Not found | Final Judgment", "Page not found") + '<main class="notfound"><div><h1>Nothing here.</h1><p class="small">The page moved or never existed.</p><a class="btn" href="@@BASE@@/">Back to the drop</a></div></main>' + foot()
+    for a in ['="img/', '="style.css', '="config.js', '="site.js', '="motion.js', '="index.html', '="policies/']: nf = nf.replace(a, a[:2] + BASE + "/" + a[2:])
     open("404.html", "w").write(nf)
     urls = ["", "revelations"] + [f"products/{p['slug']}.html" for p in PRODUCTS] + [f"policies/{f[:-3]}.html" for f in os.listdir("policies_src") if f.endswith(".md")]
-    open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>https://finaljudgment.store/{u}</loc></url>" for u in urls) + "</urlset>\n")
-    open("robots.txt", "w").write("User-agent: *\nAllow: /\nSitemap: https://finaljudgment.store/sitemap.xml\n")
+    open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>@@SITE@@/{u}</loc></url>" for u in urls) + "</urlset>\n")
+    open("robots.txt", "w").write("User-agent: *\nAllow: /\nSitemap: @@SITE@@/sitemap.xml\n")
     if SIGNUP_ONLY:
         for f in ["index.html", "404.html"] + [f"products/{p['slug']}.html" for p in PRODUCTS]: open(f, "w").write(to_signup())
         r = open("revelations.html").read().replace('href="index.html" class="brand"', 'href="#" class="brand"')
         for p in PRODUCTS: r = r.replace(f'href="products/{p["slug"]}.html"', 'href="#list"')
         open("revelations.html", "w").write(r)
         keep = [u for u in urls if u and not u.startswith("products/")]
-        open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>https://finaljudgment.store/{u}</loc></url>" for u in keep) + "</urlset>\n")
+        open("sitemap.xml", "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>@@SITE@@/{u}</loc></url>" for u in keep) + "</urlset>\n")
+    outs = ["index.html", "revelations.html", "404.html", "sitemap.xml", "robots.txt"] + [f"{d}/{f}" for d in ("products", "policies") for f in os.listdir(d) if f.endswith(".html")]
+    for f in outs:
+        t = open(f).read().replace("@@SITE@@", SITE).replace("@@BASE@@", BASE); open(f, "w").write(t)
+    if CUSTOM_DOMAIN: open("CNAME", "w").write("finaljudgment.store\n")
+    elif os.path.exists("CNAME"): os.remove("CNAME")
     print("built")
